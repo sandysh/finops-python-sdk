@@ -97,10 +97,15 @@ class SubscriptionsResource(_Resource):
         customer_id: str,
         items: list[dict[str, Any]],
         metadata: dict[str, Any] | None = None,
+        success_url: str | None = None,
     ) -> dict[str, Any]:
+        """Create a subscription. After the first invoice is paid, the customer is
+        redirected to success_url (with invoice_id=<id> appended), if given."""
         payload: dict[str, Any] = {"customer_id": customer_id, "items": items}
         if metadata is not None:
             payload["metadata"] = metadata
+        if success_url is not None:
+            payload["success_url"] = success_url
         return self._client.request("POST", "/v1/subscriptions", json=payload)
 
     def list(
@@ -165,7 +170,10 @@ class CheckoutSessionsResource(_Resource):
         customer_name: str | None = None,
         description: str | None = None,
         metadata: dict[str, Any] | None = None,
+        success_url: str | None = None,
     ) -> dict[str, Any]:
+        """Create a one-time checkout session. After a verified payment the customer
+        is redirected to success_url (with invoice_id=<id> appended), if given."""
         payload: dict[str, Any] = {
             "amount": amount,
             "product_name": product_name,
@@ -177,6 +185,7 @@ class CheckoutSessionsResource(_Resource):
             "customer_name": customer_name,
             "description": description,
             "metadata": metadata,
+            "success_url": success_url,
         }.items():
             if val is not None:
                 payload[key] = val
